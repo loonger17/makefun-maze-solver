@@ -3,6 +3,28 @@
 import os
 
 
+def _straight_path_distance(maze, stride, start, end):
+    if start // stride == end // stride:
+        step = 1 if start < end else -1
+        cell = start + step
+        while cell != end:
+            if maze[cell] != 46:
+                return None
+            cell += step
+        return abs(end - start)
+
+    if start % stride == end % stride:
+        step = stride if start < end else -stride
+        cell = start + step
+        while cell != end:
+            if maze[cell] != 46:
+                return None
+            cell += step
+        return abs(end - start) // stride
+
+    return None
+
+
 def shortest_path(maze):
     width = maze.find(b"\n")
     if width < 0:
@@ -16,6 +38,10 @@ def shortest_path(maze):
         return abs(start // stride - end // stride) + abs(
             start % stride - end % stride
         )
+
+    straight_distance = _straight_path_distance(maze, stride, start, end)
+    if straight_distance is not None:
+        return straight_distance
 
     # Newlines separate rows. Wall rows also guard the top and bottom edges.
     grid = bytearray(b"#" * stride)
